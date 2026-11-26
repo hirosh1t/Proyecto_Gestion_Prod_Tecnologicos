@@ -1,0 +1,46 @@
+:root {
+    --color-primary: #334155;
+    --color-accent: #047857;
+    --color-accent-hover: #065f46;
+    --color-accent-soft: #ecfdf5;
+    --color-danger: #b91c1c;
+    --color-danger-hover: #991b1b;
+    --color-danger-soft: #fef2f2;
+    --color-warning-soft: #fffbeb;
+    --color-warning: #92400e;
+    --color-background: #f8fafc;
+    --color-surface: #ffffff;
+    --color-foreground: #0f172a;
+    --color-muted: #f1f5f9;
+    --color-muted-foreground: #475569;
+    --color-border: #e2e8f0;
+    --color-border-strong: #94a3b8;
+    --color-ring: #2563eb;
+    --color-sidebar: #0f172a;
+    --color-sidebar-hover: #1e293b;
+    --color-sidebar-foreground: #cbd5e1;
+
+    --font-body: 'Fira Sans', system-ui, sans-serif;
+    --font-heading: 'Fira Code', ui-monospace, monospace;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    --radius: 0.625rem;
+    --transition: 180ms ease-out;
+    --sidebar-width: 16rem;
+
+    --bs-body-font-family: var(--font-body);
+    --bs-body-bg: var(--color-background);
+    --bs-body-color: var(--color-foreground);
+    --bs-secondary-color: var(--color-muted-foreground);
+    --bs-border-color: var(--color-border);
+    --bs-border-radius: var(--radius);
+    --bs-link-color-rgb: 4, 120, 87;
+    --bs-link-hover-color-rgb: 6, 95, 70;
+}

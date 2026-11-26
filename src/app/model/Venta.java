@@ -1,4 +1,4 @@
-package app;
+package app.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

@@ -1,6 +1,7 @@
-package app;
+package app.model;
 
 import java.math.BigDecimal;
+
 public class DetalleVenta {
 
     private final Producto producto;
