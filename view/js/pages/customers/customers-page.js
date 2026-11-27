@@ -7,10 +7,18 @@ import { openFormModal } from '../../components/form-modal.js';
 import { page, statCard } from '../../components/page.js';
 import { api } from '../../core/api.js';
 import { el } from '../../core/dom.js';
+import { money } from '../../core/format.js';
+import { PERMISSIONS } from '../../core/permissions.js';
 
 const data = (value) => el('span', { class: 'dato' }, value);
 
-export async function customersPage() {
+const PURCHASE_COLUMNS = [
+    { title: 'Pedidos', text: (customer) => String(customer.pedidos), order: (customer) => customer.pedidos },
+    { title: 'Total comprado', text: (customer) => money(customer.consumo), order: (customer) => customer.consumo },
+];
+
+export async function customersPage({ session }) {
+    const showsPurchases = session.permisos.includes(PERMISSIONS.VIEW_REPORTS);
     let customers = [];
     const total = statCard({ iconName: 'people', label: 'Clientes registrados' });
     const documentOf = (customer) => [customer.tipoDocumento, customer.documento].filter(Boolean).join(' ');
@@ -43,6 +51,7 @@ export async function customersPage() {
             { title: 'Documento', text: documentOf, value: (customer) => data(documentOf(customer)) },
             { title: 'Correo', text: (customer) => customer.email ?? 'Sin registrar' },
             { title: 'Teléfono', text: (customer) => customer.telefono, value: (customer) => data(customer.telefono) },
+            ...(showsPurchases ? PURCHASE_COLUMNS : []),
         ],
         empty: {
             iconName: 'people',
@@ -53,7 +62,7 @@ export async function customersPage() {
     });
 
     async function load() {
-        customers = await api.getCustomers();
+        customers = await (showsPurchases ? api.getCustomerReport() : api.getCustomers());
         list.rows = customers;
         total.set(customers.length);
     }

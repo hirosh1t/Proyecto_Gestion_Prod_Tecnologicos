@@ -5,7 +5,7 @@ import { openHelpDialog } from './components/help-dialog.js';
 import { closeAllModals } from './components/modal.js';
 import { errorState, loadingState } from './components/states.js';
 import { api, SESSION_EXPIRED } from './core/api.js';
-import { APP_REFRESH } from './core/events.js';
+import { APP_REFRESH, SESSIONS_CLOSED } from './core/events.js';
 import { interceptLinks, NAVIGATE, navigate } from './core/router.js';
 import { initShortcuts } from './core/shortcuts.js';
 import { setupPage } from './pages/auth/setup-page.js';
@@ -171,6 +171,9 @@ document.getElementById('saltar').addEventListener('click', () => content.focus(
 window.addEventListener(NAVIGATE, followLink);
 window.addEventListener('popstate', render);
 window.addEventListener(APP_REFRESH, render);
+window.addEventListener(SESSIONS_CLOSED, () => {
+    signedIn = false;
+});
 window.addEventListener(SESSION_EXPIRED, () => {
     if (signedIn) {
         render();

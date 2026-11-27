@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.UUID;
 
@@ -48,6 +50,17 @@ public class Request {
     public Integer consultaEntera(String nombre) {
         String valor = consulta(nombre);
         return valor == null || valor.isEmpty() ? null : entero(valor);
+    }
+
+    public LocalDate consultaFecha(String nombre) {
+        String valor = consulta(nombre);
+        if (valor == null || valor.isEmpty())
+            return null;
+        try {
+            return LocalDate.parse(valor);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Fecha inválida", e);
+        }
     }
 
     public UUID sesionId() {

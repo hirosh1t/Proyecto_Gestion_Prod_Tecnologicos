@@ -8,7 +8,7 @@ class AppSidebar extends HTMLElement {
     connectedCallback() {
         this.menu = el('ul', { class: 'menu' });
         this.user = el('div', { class: 'usuario-activo' });
-        this.panel = el('div', {
+        this.panel = el('section', {
             id: 'lateral',
             class: 'lateral offcanvas-lg offcanvas-start',
             tabindex: '-1',
@@ -23,7 +23,7 @@ class AppSidebar extends HTMLElement {
                     this.createAction('question-circle', 'Ayuda', () => this.handlers.onHelp(), '?'),
                     this.createAction('box-arrow-right', 'Cerrar sesión', () => this.handlers.onLogout()))));
         this.replaceChildren(
-            el('div', { class: 'barra-movil' },
+            el('header', { class: 'barra-movil' },
                 brand(),
                 el('button', {
                     type: 'button',

@@ -12,6 +12,10 @@ public record Response(int estado, Object cuerpo, String cookie) {
         return new Response(201, null, null);
     }
 
+    public static Response creado(Object cuerpo) {
+        return new Response(201, cuerpo, null);
+    }
+
     public static Response sinContenido() {
         return new Response(204, null, null);
     }

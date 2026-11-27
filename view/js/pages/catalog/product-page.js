@@ -1,3 +1,4 @@
+import { addToCartButton, canShop } from '../../components/add-to-cart.js';
 import { icon } from '../../components/icon.js';
 import { productImage, stockBadge } from '../../components/product-view.js';
 import { emptyState } from '../../components/states.js';
@@ -19,7 +20,30 @@ const specificationSheet = (text) => el('dl', { class: 'ficha' },
             : el('div', { class: 'ficha-fila ficha-libre' }, el('dd', {}, line));
     }));
 
-export async function productPage({ params }) {
+function purchaseForm(session, product) {
+    const quantity = el('input', {
+        type: 'number',
+        class: 'form-control cantidad',
+        id: 'cantidad-compra',
+        name: 'cantidad',
+        min: 1,
+        step: 1,
+        inputmode: 'numeric',
+        value: 1,
+        disabled: product.stock <= 0,
+    });
+    const { control, add } = addToCartButton({
+        session,
+        product,
+        quantity: () => Number(quantity.value),
+        type: 'submit',
+    });
+    return el('form', { class: 'comprar', novalidate: true, onSubmit: add },
+        el('div', {}, el('label', { for: 'cantidad-compra' }, 'Cantidad'), quantity),
+        control);
+}
+
+export async function productPage({ params, session }) {
     let product;
     try {
         product = await api.getProductSheet(decodeURIComponent(params.codigo));
@@ -45,7 +69,8 @@ export async function productPage({ params }) {
                 el('h1', { tabindex: '-1' }, product.nombre),
                 el('p', { class: 'dato' }, `Código SKU: ${product.codigo}`),
                 el('p', { class: 'precio precio-grande' }, money(product.precio)),
-                el('div', { class: 'etiquetas' }, stockBadge(product.stock)))),
+                el('div', { class: 'etiquetas' }, stockBadge(product.stock)),
+                canShop(session) && purchaseForm(session, product))),
         el('section', { class: 'panel panel-cuerpo', 'aria-labelledby': 'titulo-ficha' },
             el('h2', { id: 'titulo-ficha', class: 'h5' }, 'Ficha técnica'),
             specificationSheet(product.especificacion)));

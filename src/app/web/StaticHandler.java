@@ -22,7 +22,8 @@ class StaticHandler implements HttpHandler {
     private static final String RUTA_INGRESO = "/ingresar";
     private static final String PREFIJO_IMAGENES = "/" + ImagenStorage.CARPETA_PUBLICA + "/";
     private static final Pattern RUTAS_DE_LA_APLICACION =
-            Pattern.compile("/|/ingresar|/registro|/perfil|/productos/[^/]+");
+            Pattern.compile("/|/ingresar|/registro|/recuperar|/restablecer|/perfil|/carrito|/mis-pedidos"
+                    + "|/(productos|pedidos)/[^/]+");
     private static final Pattern RUTAS_ADMINISTRATIVAS = Pattern.compile("/admin(/.*)?");
     private static final Map<String, String> TIPOS = Map.of(
             "html", "text/html; charset=utf-8",

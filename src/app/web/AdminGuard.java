@@ -21,7 +21,8 @@ public class AdminGuard {
             "categorias", Permiso.GESTIONAR_CATALOGO,
             "clientes", Permiso.REGISTRAR_CLIENTES,
             "usuarios", Permiso.ADMINISTRAR_ACCESOS,
-            "roles", Permiso.ADMINISTRAR_ACCESOS);
+            "roles", Permiso.ADMINISTRAR_ACCESOS,
+            "reportes", Permiso.VER_REPORTES);
 
     private final AuthService auth;
 

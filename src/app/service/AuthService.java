@@ -14,6 +14,7 @@ import app.model.Credencial;
 import app.model.Permiso;
 import app.model.Sesion;
 import app.model.Usuario;
+import app.repository.CarritoRepository;
 import app.repository.ClienteRepository;
 import app.repository.SesionRepository;
 import app.repository.UsuarioRepository;
@@ -27,13 +28,15 @@ public class AuthService {
     private final UsuarioRepository usuarios;
     private final SesionRepository sesiones;
     private final ClienteRepository clientes;
+    private final CarritoRepository carritos;
 
     public AuthService(DatabaseConfig database, UsuarioRepository usuarios, SesionRepository sesiones,
-            ClienteRepository clientes) {
+            ClienteRepository clientes, CarritoRepository carritos) {
         this.database = database;
         this.usuarios = usuarios;
         this.sesiones = sesiones;
         this.clientes = clientes;
+        this.carritos = carritos;
     }
 
     public Sesion iniciarSesion(String correo, char[] clave) {
@@ -59,7 +62,10 @@ public class AuthService {
     }
 
     public boolean cerrarSesion(Sesion sesion) {
-        return database.transaccion(c -> sesiones.cerrar(c, sesion.id()));
+        return database.transaccion(c -> {
+            carritos.vaciar(c, sesion.id());
+            return sesiones.cerrar(c, sesion.id());
+        });
     }
 
     public Set<Permiso> permisos(Sesion sesion) {
@@ -68,6 +74,13 @@ public class AuthService {
 
     public Optional<String> nombreDeCliente(Sesion sesion) {
         return database.transaccion(c -> clientes.buscarPorCuenta(c, sesion.correo()).map(Cliente::getNombre));
+    }
+
+    Cliente exigirCliente(Connection c, Sesion sesion) throws SQLException {
+        if (sesiones.buscarVigente(c, sesion.id()).isEmpty())
+            throw new UnauthorizedException(SESION_FINALIZADA);
+        return clientes.buscarPorCuenta(c, sesion.correo())
+                .orElseThrow(() -> new ForbiddenException("Solo las cuentas de cliente pueden comprar"));
     }
 
     int exigirPermiso(Connection c, Sesion sesion, Permiso permiso) throws SQLException {

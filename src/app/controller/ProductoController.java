@@ -3,6 +3,7 @@ package app.controller;
 import java.util.Base64;
 import java.util.List;
 
+import app.dto.CatalogoResponse;
 import app.dto.EstadoProductoRequest;
 import app.dto.ProductoRequest;
 import app.dto.ProductoResponse;
@@ -39,10 +40,11 @@ public class ProductoController {
     }
 
     private Response catalogo(Request request) {
-        return Response.ok(describir(productos.catalogo(
+        return Response.ok(CatalogoResponse.desde(productos.catalogo(
                 request.consulta("q"),
                 request.consultaEntera("categoria"),
-                OrdenCatalogo.desde(request.consulta("orden")))));
+                OrdenCatalogo.desde(request.consulta("orden")),
+                request.consultaEntera("pagina"))));
     }
 
     private Response ficha(Request request) {
@@ -50,7 +52,8 @@ public class ProductoController {
     }
 
     private Response listar(Request request) {
-        return Response.ok(describir(productos.listar(auth.exigirSesion(request.sesionId()))));
+        List<Producto> inventario = productos.listar(auth.exigirSesion(request.sesionId()));
+        return Response.ok(inventario.stream().map(ProductoResponse::desde).toList());
     }
 
     private Response registrar(Request request) {
@@ -84,10 +87,6 @@ public class ProductoController {
         Boolean activo = request.cuerpo(EstadoProductoRequest.class).activo();
         productos.cambiarEstado(sesion, request.parametro("codigo"), activo);
         return Response.sinContenido();
-    }
-
-    private static List<ProductoResponse> describir(List<Producto> productos) {
-        return productos.stream().map(ProductoResponse::desde).toList();
     }
 
     private static byte[] decodificar(String imagen) {

@@ -2,6 +2,7 @@ export const PERMISSIONS = Object.freeze({
     MANAGE_ACCESS: 'ADMINISTRAR_ACCESOS',
     REGISTER_CUSTOMERS: 'REGISTRAR_CLIENTES',
     MANAGE_CATALOG: 'GESTIONAR_CATALOGO',
+    VIEW_REPORTS: 'VER_REPORTES',
 });
 
 const DETAILS = Object.freeze({
@@ -19,6 +20,11 @@ const DETAILS = Object.freeze({
         label: 'Gestionar catálogo',
         description: 'Productos, categorías, imágenes y existencias.',
         icon: 'box-seam',
+    },
+    [PERMISSIONS.VIEW_REPORTS]: {
+        label: 'Ver reportes',
+        description: 'Ventas, productos más vendidos, consumo por cliente y exportaciones.',
+        icon: 'bar-chart',
     },
 });
 

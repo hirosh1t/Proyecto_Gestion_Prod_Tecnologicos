@@ -1,5 +1,7 @@
+import { addToCartButton, canShop } from '../../components/add-to-cart.js';
 import { button } from '../../components/button.js';
 import { icon } from '../../components/icon.js';
+import { pagination } from '../../components/pagination.js';
 import { productCard } from '../../components/product-view.js';
 import { emptyState } from '../../components/states.js';
 import { api } from '../../core/api.js';
@@ -16,11 +18,15 @@ const ORDERS = [
     ['precio-desc', 'Precio: de mayor a menor'],
 ];
 
-export async function catalogPage() {
+export async function catalogPage({ session }) {
     const categories = await api.getCategories();
     const initial = new URLSearchParams(location.search);
+    let page = Math.max(1, Number.parseInt(initial.get('pagina'), 10) || 1);
     let latest = 0;
     let timer;
+
+    const card = (product) => productCard(product,
+        canShop(session) && addToCartButton({ session, product }).control);
 
     const search = el('input', {
         type: 'search',
@@ -33,12 +39,12 @@ export async function catalogPage() {
         'data-shortcut': 'search',
         onInput: () => {
             clearTimeout(timer);
-            timer = setTimeout(load, TYPING_DELAY);
+            timer = setTimeout(applyFilters, TYPING_DELAY);
         },
     });
     const select = (label, name, options, current) => {
         const id = `filtro-${name}`;
-        const control = el('select', { id, class: 'form-select', name, onChange: () => load() },
+        const control = el('select', { id, class: 'form-select', name, onChange: () => applyFilters() },
             options.map(([value, text]) => el('option', { value, selected: value === current }, text)));
         const caption = el('label', { for: id }, label);
         return { control, field: el('div', { class: 'filtro' }, caption, control) };
@@ -48,7 +54,7 @@ export async function catalogPage() {
         initial.get('categoria') ?? '');
     const order = select('Ordenar por', 'orden', ORDERS, initial.get('orden') ?? DEFAULT_ORDER);
 
-    const count = el('p', { class: 'resultado-conteo', role: 'status' });
+    const count = el('p', { class: 'resultado-conteo', role: 'status', tabindex: '-1' });
     const results = el('div', { class: 'resultados' });
 
     const filters = () => Object.fromEntries(Object.entries({
@@ -57,17 +63,39 @@ export async function catalogPage() {
         orden: order.control.value === DEFAULT_ORDER ? '' : order.control.value,
     }).filter(([, value]) => value));
 
+    function applyFilters() {
+        page = 1;
+        load();
+    }
+
     function clearFilters() {
         search.value = '';
         category.control.value = '';
-        load();
+        applyFilters();
         search.focus();
     }
 
-    function draw(products, filtered) {
-        count.textContent = plural(products.length, 'producto');
-        if (products.length) {
-            results.replaceChildren(el('div', { class: 'catalogo' }, products.map(productCard)));
+    async function showPage(number) {
+        page = number;
+        await load({ record: true });
+        count.scrollIntoView({ block: 'start' });
+        count.focus({ preventScroll: true });
+    }
+
+    function draw({ productos, total, paginas }, filtered) {
+        count.textContent = paginas > 1
+            ? `${plural(total, 'producto')} · Página ${page} de ${paginas}`
+            : plural(total, 'producto');
+        if (productos.length) {
+            results.replaceChildren(...[
+                el('div', { class: 'catalogo' }, productos.map(card)),
+                paginas > 1 && pagination({
+                    label: 'Páginas del catálogo',
+                    current: page,
+                    total: paginas,
+                    onSelect: showPage,
+                }),
+            ].filter(Boolean));
             return;
         }
         results.replaceChildren(el('div', { class: 'panel' }, emptyState(filtered
@@ -94,21 +122,29 @@ export async function catalogPage() {
         })));
     }
 
-    async function load() {
+    function remember(current, record) {
+        const query = new URLSearchParams(page > 1 ? { ...current, pagina: page } : current).toString();
+        const url = query ? `/?${query}` : '/';
+        if (location.pathname === '/') {
+            history[record ? 'pushState' : 'replaceState'](null, '', url);
+        }
+        rememberCatalog(url);
+    }
+
+    async function load({ record = false } = {}) {
         clearTimeout(timer);
         const request = ++latest;
         const current = filters();
-        const query = new URLSearchParams(current).toString();
-        const url = query ? `/?${query}` : '/';
-        if (location.pathname === '/') {
-            history.replaceState(null, '', url);
-        }
-        rememberCatalog(url);
+        remember(current, record);
         results.setAttribute('aria-busy', 'true');
         try {
-            const products = await api.getCatalog(current);
+            const response = await api.getCatalog({ ...current, pagina: page });
             if (request === latest) {
-                draw(products, Boolean(current.q || current.categoria));
+                if (response.pagina !== page) {
+                    page = response.pagina;
+                    remember(current, false);
+                }
+                draw(response, Boolean(current.q || current.categoria));
             }
         } catch (error) {
             if (request === latest) {
@@ -132,7 +168,7 @@ export async function catalogPage() {
             role: 'search',
             onSubmit: (event) => {
                 event.preventDefault();
-                load();
+                applyFilters();
             },
         },
             el('div', { class: 'filtro-busqueda' },

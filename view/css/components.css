@@ -204,6 +204,22 @@ app-form {
     color: var(--color-warning);
 }
 
+.aviso-exito {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-hover);
+}
+
+.aviso-exito:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 .resumen-error {
     display: flex;
     gap: var(--space-3);
@@ -527,7 +543,7 @@ kbd {
     }
 }
 
-@media (max-width: 767.98px) {
+@media screen and (max-width: 767.98px) {
     .encabezado .btn {
         width: 100%;
     }

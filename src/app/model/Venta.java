@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class Venta {
 
@@ -23,6 +24,10 @@ public class Venta {
         this.fecha = LocalDateTime.now();
     }
 
+    public static String numeroDe(int correlativo) {
+        return String.format(Locale.ROOT, "V-%04d", correlativo);
+    }
+
     public String getNumeroVenta() { return numeroVenta; }
     public Cliente getCliente() { return cliente; }
     public LocalDateTime getFecha() { return fecha; }
@@ -39,6 +44,10 @@ public class Venta {
         return detalles.stream()
                 .map(DetalleVenta::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public Importes getImportes() {
+        return Importes.desdeTotal(getTotalPagar());
     }
 
     public void agregarDetalle(Producto producto, int cantidad) {

@@ -75,6 +75,15 @@ public class UsuarioRepository {
         }
     }
 
+    public void cambiarClave(Connection conexion, int usuarioId, String claveCifrada) throws SQLException {
+        String sql = "UPDATE usuarios SET password_hash = ? WHERE id = ?";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setString(1, claveCifrada);
+            consulta.setInt(2, usuarioId);
+            consulta.executeUpdate();
+        }
+    }
+
     public Optional<Credencial> buscarCredencial(Connection conexion, String correo) throws SQLException {
         String sql = "SELECT id, password_hash FROM usuarios WHERE correo = ?";
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {

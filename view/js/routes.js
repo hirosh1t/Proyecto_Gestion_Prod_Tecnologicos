@@ -1,5 +1,11 @@
 import { PERMISSIONS } from './core/permissions.js';
+import { cartPage } from './pages/cart/cart-page.js';
 import { catalogPage } from './pages/catalog/catalog-page.js';
+import { ordersPage } from './pages/orders/orders-page.js';
+import { receiptPage } from './pages/orders/receipt-page.js';
+import { recoveryPage } from './pages/auth/recovery-page.js';
+import { resetPage } from './pages/auth/reset-page.js';
+import { reportsPage } from './pages/reports/reports-page.js';
 import { categoriesPage } from './pages/categories/categories-page.js';
 import { customersPage } from './pages/customers/customers-page.js';
 import { loginPage } from './pages/auth/login-page.js';
@@ -17,7 +23,12 @@ const ROUTES = [
     { pattern: '/productos/:codigo', title: 'Ficha técnica', page: productPage },
     { pattern: LOGIN_PATH, title: 'Iniciar sesión', page: loginPage, access: 'guest', focus: 'input' },
     { pattern: '/registro', title: 'Crear cuenta', page: registerPage, access: 'guest', focus: 'select' },
+    { pattern: '/recuperar', title: 'Recuperar contraseña', page: recoveryPage, access: 'guest', focus: 'input' },
+    { pattern: '/restablecer', title: 'Nueva contraseña', page: resetPage, focus: 'input' },
     { pattern: '/perfil', title: 'Mi perfil', page: profilePage, access: 'customer' },
+    { pattern: '/carrito', title: 'Carrito de compras', page: cartPage, access: 'customer' },
+    { pattern: '/mis-pedidos', title: 'Mis Pedidos', page: ordersPage, access: 'customer' },
+    { pattern: '/pedidos/:numero', title: 'Comprobante', page: receiptPage, access: 'customer' },
     { pattern: '/admin', access: 'staff' },
     {
         pattern: '/admin/productos',
@@ -82,6 +93,19 @@ const ROUTES = [
             'Un rol define qué secciones puede usar una persona.',
             'Para eliminar un rol, primero cambie el rol de los usuarios que lo tienen.',
             'Los roles ADMIN y CLIENTE son del sistema y no se eliminan.',
+        ],
+    },
+    {
+        pattern: '/admin/reportes',
+        title: 'Reportes',
+        icon: 'bar-chart',
+        access: 'staff',
+        permission: PERMISSIONS.VIEW_REPORTS,
+        page: reportsPage,
+        help: [
+            'Elija la fecha inicial y final y use «Consultar» para ver pedidos e ingresos del periodo.',
+            'El ranking de productos se ordena por unidades vendidas.',
+            '«Exportar a PDF» y «Exportar a CSV» descargan el reporte. El de ventas usa las fechas elegidas.',
         ],
     },
 ];

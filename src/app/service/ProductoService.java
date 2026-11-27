@@ -11,6 +11,7 @@ import app.config.DatabaseConfig;
 import app.exception.NotFoundException;
 import app.model.Categoria;
 import app.model.OrdenCatalogo;
+import app.model.Pagina;
 import app.model.Permiso;
 import app.model.Producto;
 import app.model.Sesion;
@@ -23,6 +24,7 @@ public class ProductoService {
     private static final String CODIGO_REPETIDO = "El código SKU ya pertenece a otro producto registrado";
     private static final String NO_EXISTE = "El producto no existe";
     private static final int PALABRAS_MAXIMAS = 8;
+    private static final int PRODUCTOS_POR_PAGINA = 12;
 
     @FunctionalInterface
     private interface Cambio<T> {
@@ -44,9 +46,17 @@ public class ProductoService {
         this.imagenes = imagenes;
     }
 
-    public List<Producto> catalogo(String texto, Integer categoriaId, OrdenCatalogo orden) {
+    public Pagina<Producto> catalogo(String texto, Integer categoriaId, OrdenCatalogo orden, Integer pagina) {
         List<String> palabras = palabrasDe(texto);
-        return database.transaccion(c -> productos.buscarActivos(c, palabras, categoriaId, orden));
+        return database.transaccion(c -> {
+            int total = productos.contarActivos(c, palabras, categoriaId);
+            int paginas = Math.max(1, Math.ceilDiv(total, PRODUCTOS_POR_PAGINA));
+            int numero = pagina == null ? 1 : Math.clamp(pagina, 1, paginas);
+            long desplazamiento = (long) (numero - 1) * PRODUCTOS_POR_PAGINA;
+            return new Pagina<>(
+                    productos.buscarActivos(c, palabras, categoriaId, orden, PRODUCTOS_POR_PAGINA, desplazamiento),
+                    total, numero, paginas);
+        });
     }
 
     public Producto ficha(String codigo) {

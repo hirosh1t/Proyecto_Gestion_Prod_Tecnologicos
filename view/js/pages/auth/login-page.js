@@ -14,7 +14,11 @@ export const loginPage = ({ notice }) => authLayout({
     submitLabel: 'Iniciar Sesión',
     iconName: 'box-arrow-in-right',
     busyLabel: 'Verificando…',
-    footnote: ['¿Aún no tiene cuenta? ', el('a', { href: '/registro' }, 'Crear cuenta')],
+    footnote: [
+        el('a', { class: 'd-block mb-2', href: '/recuperar' }, '¿Olvidó su contraseña?'),
+        '¿Aún no tiene cuenta? ',
+        el('a', { href: '/registro' }, 'Crear cuenta'),
+    ],
     onSubmit: async (credentials) => {
         await api.login(credentials);
         refreshApp();

@@ -2,13 +2,13 @@ import { el } from '../core/dom.js';
 import { button } from './button.js';
 import { openModal } from './modal.js';
 
-export function confirmDialog({ title, message, confirmLabel, cancelLabel, iconName }) {
+export function confirmDialog({ title, message, confirmLabel, cancelLabel, iconName, variant = 'danger' }) {
     let accepted = false;
     const cancel = button({ label: cancelLabel, variant: 'outline-secondary', 'data-bs-dismiss': 'modal' });
     const accept = button({
         label: confirmLabel,
         iconName,
-        variant: 'danger',
+        variant,
         onClick: () => {
             accepted = true;
             modal.close();

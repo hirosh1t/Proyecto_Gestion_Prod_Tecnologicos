@@ -71,9 +71,19 @@ class ApiHandler implements HttpHandler {
             intercambio.sendResponseHeaders(respuesta.estado(), -1);
             return;
         }
+        if (respuesta.cuerpo() instanceof Archivo(String nombre, String tipo, byte[] contenido)) {
+            intercambio.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"" + nombre + "\"");
+            escribir(intercambio, respuesta.estado(), tipo, contenido);
+            return;
+        }
         byte[] contenido = GSON.toJson(respuesta.cuerpo()).getBytes(StandardCharsets.UTF_8);
-        intercambio.getResponseHeaders().set("Content-Type", JSON + "; charset=utf-8");
-        intercambio.sendResponseHeaders(respuesta.estado(), contenido.length);
+        escribir(intercambio, respuesta.estado(), JSON + "; charset=utf-8", contenido);
+    }
+
+    private static void escribir(HttpExchange intercambio, int estado, String tipo, byte[] contenido)
+            throws IOException {
+        intercambio.getResponseHeaders().set("Content-Type", tipo);
+        intercambio.sendResponseHeaders(estado, contenido.length);
         intercambio.getResponseBody().write(contenido);
     }
 }

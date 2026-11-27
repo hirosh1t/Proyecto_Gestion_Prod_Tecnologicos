@@ -14,12 +14,17 @@ import app.model.Producto;
 
 public class ProductoRepository {
 
-    private static final String SELECCION = """
-            SELECT p.codigo, p.nombre, p.especificacion, p.precio, p.stock, p.activo, p.imagen,
-                   c.id AS categoria_id, c.nombre AS categoria
+    static final String COLUMNAS = """
+            p.codigo, p.nombre, p.especificacion, p.precio, p.stock, p.activo, p.imagen,
+            c.id AS categoria_id, c.nombre AS categoria
+            """;
+
+    static final String ORIGEN = """
             FROM productos p
             JOIN categorias c ON c.id = p.categoria_id
             """;
+
+    private static final String SELECCION = "SELECT " + COLUMNAS + ORIGEN;
 
     private static final String COINCIDE = """
              AND strpos(translate(lower(concat_ws(' ', p.codigo, p.nombre, p.especificacion, c.nombre)),
@@ -31,19 +36,30 @@ public class ProductoRepository {
     }
 
     public List<Producto> buscarActivos(Connection conexion, List<String> palabras, Integer categoriaId,
-            OrdenCatalogo orden) throws SQLException {
-        StringBuilder sql = new StringBuilder(SELECCION).append(" WHERE p.activo");
+            OrdenCatalogo orden, int limite, long desplazamiento) throws SQLException {
         List<Object> valores = new ArrayList<>();
-        for (String palabra : palabras) {
-            sql.append(COINCIDE);
-            valores.add(palabra);
+        String sql = SELECCION + filtro(palabras, categoriaId, valores)
+                + " ORDER BY " + columnasDe(orden) + " LIMIT ? OFFSET ?";
+        valores.add(limite);
+        valores.add(desplazamiento);
+        return consultar(conexion, sql, valores);
+    }
+
+    public int contarActivos(Connection conexion, List<String> palabras, Integer categoriaId) throws SQLException {
+        List<Object> valores = new ArrayList<>();
+        String sql = "SELECT count(*) " + ORIGEN + filtro(palabras, categoriaId, valores);
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            asignar(consulta, valores);
+            try (ResultSet filas = consulta.executeQuery()) {
+                filas.next();
+                return filas.getInt(1);
+            }
         }
-        if (categoriaId != null) {
-            sql.append(" AND c.id = ?");
-            valores.add(categoriaId);
-        }
-        sql.append(" ORDER BY ").append(columnasDe(orden));
-        return consultar(conexion, sql.toString(), valores);
+    }
+
+    public Optional<Producto> bloquear(Connection conexion, String codigo) throws SQLException {
+        String sql = SELECCION + " WHERE p.codigo = ? FOR UPDATE OF p";
+        return consultar(conexion, sql, List.of(codigo)).stream().findFirst();
     }
 
     public Optional<Producto> buscar(Connection conexion, String codigo) throws SQLException {
@@ -103,6 +119,19 @@ public class ProductoRepository {
         }
     }
 
+    private static String filtro(List<String> palabras, Integer categoriaId, List<Object> valores) {
+        StringBuilder sql = new StringBuilder(" WHERE p.activo");
+        for (String palabra : palabras) {
+            sql.append(COINCIDE);
+            valores.add(palabra);
+        }
+        if (categoriaId != null) {
+            sql.append(" AND c.id = ?");
+            valores.add(categoriaId);
+        }
+        return sql.toString();
+    }
+
     private static String columnasDe(OrdenCatalogo orden) {
         return switch (orden) {
             case NOMBRE -> "lower(p.nombre), p.codigo";
@@ -114,8 +143,7 @@ public class ProductoRepository {
 
     private static List<Producto> consultar(Connection conexion, String sql, List<?> valores) throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
-            for (int i = 0; i < valores.size(); i++)
-                consulta.setObject(i + 1, valores.get(i));
+            asignar(consulta, valores);
             try (ResultSet filas = consulta.executeQuery()) {
                 List<Producto> productos = new ArrayList<>();
                 while (filas.next())
@@ -125,7 +153,12 @@ public class ProductoRepository {
         }
     }
 
-    private static Producto leer(ResultSet filas) throws SQLException {
+    private static void asignar(PreparedStatement consulta, List<?> valores) throws SQLException {
+        for (int i = 0; i < valores.size(); i++)
+            consulta.setObject(i + 1, valores.get(i));
+    }
+
+    static Producto leer(ResultSet filas) throws SQLException {
         Producto producto = new Producto(
                 filas.getString("codigo"),
                 filas.getString("nombre"),

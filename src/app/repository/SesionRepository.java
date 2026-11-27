@@ -33,6 +33,14 @@ public class SesionRepository {
         }
     }
 
+    public void cerrarDelUsuario(Connection conexion, int usuarioId) throws SQLException {
+        String sql = "UPDATE sesiones SET fin = now() WHERE usuario_id = ? AND fin IS NULL";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, usuarioId);
+            consulta.executeUpdate();
+        }
+    }
+
     public Optional<Sesion> buscarVigente(Connection conexion, UUID sesionId) throws SQLException {
         String sql = """
                 SELECT u.correo

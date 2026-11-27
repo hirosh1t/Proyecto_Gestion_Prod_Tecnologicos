@@ -4,7 +4,7 @@ const isDialogOpen = () => document.querySelector('.modal.show, .offcanvas-lg.sh
 export const SHORTCUTS = Object.freeze([
     { key: 'N', description: 'Agregar un registro en la página actual' },
     { key: '/', description: 'Buscar en la página' },
-    { key: '1 – 5', description: 'Ir a una sección del menú' },
+    { key: '1 – 6', description: 'Ir a una sección del menú' },
     { key: '?', description: 'Abrir la ayuda' },
     { key: 'Esc', description: 'Cerrar la ventana abierta' },
 ]);

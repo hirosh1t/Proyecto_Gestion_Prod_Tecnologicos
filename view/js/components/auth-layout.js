@@ -12,6 +12,7 @@ const FEATURES = [
 
 export function authLayout({
     title, description, notice, fields, submitLabel, iconName, busyLabel, onSubmit, footnote, errorField, columns,
+    result,
 }) {
     const submitButton = button({ label: submitLabel, iconName, type: 'submit', class: 'btn btn-primary w-100' });
     const form = createForm({ fields, submitButton, busyLabel, onSubmit, errorField, columns });
@@ -28,5 +29,6 @@ export function authLayout({
                 el('p', { class: 'text-body-secondary mb-4' }, description),
                 notice && el('div', { class: 'aviso-descarte mb-4', role: 'status' }, notice),
                 form,
+                result,
                 el('p', { class: 'nota mt-3' }, footnote))));
 }

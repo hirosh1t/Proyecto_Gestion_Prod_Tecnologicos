@@ -28,14 +28,16 @@ public class ClienteService {
     private final ClienteRepository clientes;
     private final UsuarioRepository usuarios;
     private final RolService roles;
+    private final NotificacionService notificaciones;
 
     public ClienteService(DatabaseConfig database, AuthService autenticacion, ClienteRepository clientes,
-            UsuarioRepository usuarios, RolService roles) {
+            UsuarioRepository usuarios, RolService roles, NotificacionService notificaciones) {
         this.database = database;
         this.autenticacion = autenticacion;
         this.clientes = clientes;
         this.usuarios = usuarios;
         this.roles = roles;
+        this.notificaciones = notificaciones;
     }
 
     public void crearCuenta(Cliente cliente, char[] clave) {
@@ -44,6 +46,7 @@ public class ClienteService {
             insertar(c, cliente, clave, null);
             return null;
         });
+        notificaciones.confirmarRegistro(cliente);
     }
 
     public void registrar(Sesion sesion, Cliente cliente, char[] clave) {

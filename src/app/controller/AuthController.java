@@ -5,6 +5,7 @@ import app.dto.EstadoResponse;
 import app.dto.SesionResponse;
 import app.model.Sesion;
 import app.service.AuthService;
+import app.service.CarritoService;
 import app.service.UsuarioService;
 import app.web.Request;
 import app.web.Response;
@@ -15,10 +16,12 @@ public class AuthController {
 
     private final AuthService auth;
     private final UsuarioService usuarios;
+    private final CarritoService carrito;
 
-    public AuthController(AuthService auth, UsuarioService usuarios) {
+    public AuthController(AuthService auth, UsuarioService usuarios, CarritoService carrito) {
         this.auth = auth;
         this.usuarios = usuarios;
+        this.carrito = carrito;
     }
 
     public void registrarRutas(Router router) {
@@ -54,6 +57,9 @@ public class AuthController {
 
     private SesionResponse describir(Sesion sesion) {
         return new SesionResponse(
-                sesion.correo(), auth.nombreDeCliente(sesion).orElse(null), auth.permisos(sesion));
+                sesion.correo(),
+                auth.nombreDeCliente(sesion).orElse(null),
+                auth.permisos(sesion),
+                carrito.unidades(sesion));
     }
 }
