@@ -1,4 +1,4 @@
-package app;
+package app.models;
 
 import java.math.BigDecimal;
 public class DetalleVenta {
@@ -24,7 +24,7 @@ public class DetalleVenta {
     public void aumentarCantidad(int cantidad) {
         if (cantidad <= 0)
             throw new IllegalArgumentException("Cantidad inválida");
-        this.cantidad += cantidad;
+        this.cantidad = Math.addExact(this.cantidad, cantidad);
     }
 
     public BigDecimal getSubtotal() {
