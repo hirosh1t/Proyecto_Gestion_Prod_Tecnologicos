@@ -23,7 +23,19 @@
 hs_err_pid*
 replay_pid*
 
-.idea
+# IDE and local tools
+.idea/
+.claude/
+
+# Build output
+bin/
+classes/
+out/
+
+# Local copies and uploaded files
+backups/
+uploads/
 
 # Local database and SMTP credentials
 config.properties
+db.properties

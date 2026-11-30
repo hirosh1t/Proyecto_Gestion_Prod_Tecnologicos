@@ -1,17 +1,16 @@
 package app;
 
 import app.data.DatabaseConnection;
-import app.models.Usuario;
 import app.repositories.UsuarioRepository;
 import app.services.ServicioAutenticacion;
-import app.ui.AccesoDialog;
 import app.ui.MainFrame;
+import app.ui.pages.auth.AccesoFrame;
+import app.ui.theme.Tema;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Optional;
 
 public final class Main {
 
@@ -23,15 +22,11 @@ public final class Main {
     }
 
     private static void iniciar() {
+        Tema.instalar();
         try {
             DatabaseConnection.initializeSchema();
             ServicioAutenticacion autenticacion = new ServicioAutenticacion(new UsuarioRepository());
-            if (autenticacion.requiereAdministradorInicial()
-                    && !AccesoDialog.crearAdministradorInicial(autenticacion)) {
-                return;
-            }
-            Optional<Usuario> usuario = AccesoDialog.iniciarSesion(autenticacion);
-            usuario.ifPresent(cuenta -> new MainFrame(cuenta).setVisible(true));
+            abrirAcceso(autenticacion, autenticacion.requiereAdministradorInicial());
         } catch (SQLException | IOException exception) {
             JOptionPane.showMessageDialog(null,
                     "No se pudo iniciar la aplicación.\n" + exception.getMessage()
@@ -42,5 +37,11 @@ public final class Main {
             JOptionPane.showMessageDialog(null, exception.getMessage(),
                     "Error de inicio", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private static void abrirAcceso(ServicioAutenticacion autenticacion, boolean requiereAdministrador) {
+        new AccesoFrame(autenticacion, requiereAdministrador, usuario ->
+                new MainFrame(usuario, () -> abrirAcceso(autenticacion, false)).setVisible(true))
+                .setVisible(true);
     }
 }

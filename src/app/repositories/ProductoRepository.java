@@ -96,8 +96,8 @@ public final class ProductoRepository implements CrudRepository<Producto, String
                     """ + where + " ORDER BY " + orderBy + " LIMIT ? OFFSET ?";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 completarFiltros(statement, filtro, categoriaFiltro);
-                statement.setInt(4, tamanoPagina);
-                statement.setInt(5, (pagina - 1) * tamanoPagina);
+                statement.setInt(6, tamanoPagina);
+                statement.setInt(7, (pagina - 1) * tamanoPagina);
                 try (ResultSet result = statement.executeQuery()) {
                     List<Producto> productos = new ArrayList<>();
                     while (result.next()) {

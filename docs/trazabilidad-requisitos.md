@@ -31,7 +31,7 @@ El documento original plantea varias historias para una tienda web. En este proy
 | RF-25 / HU-25 | Comprobación de stock al agregar y de nuevo al confirmar la compra. | Implementado |
 | RF-26 / HU-26 | Cambiar cantidad o quitar una línea recalcula el carrito. | Implementado |
 | RF-27 / HU-27 | Subtotales y total con `BigDecimal`. | Implementado |
-| RF-28 / HU-28 | Carrito persistido por cuenta en PostgreSQL; permanece al cambiar de pestaña o reiniciar sesión. | Implementado |
+| RF-28 / HU-28 | Carrito persistido por cuenta en PostgreSQL; permanece al cambiar de sección o reiniciar sesión. | Implementado |
 | RF-29 / HU-29 | Vaciar carrito y eliminar sus líneas persistidas. | Implementado |
 | RF-30 / HU-30 | Detalle de venta conserva nombre y precio unitario al momento de comprar. | Implementado |
 | RF-31 / HU-31 | Dirección de entrega y tarifa de envío sumada al total y almacenada con la venta. | Implementado con tarifa plana |

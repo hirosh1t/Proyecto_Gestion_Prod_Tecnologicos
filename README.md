@@ -6,7 +6,10 @@ Aplicación de escritorio en Java 21 (Swing/JFrame) con persistencia en PostgreS
 
 - JDK 21 o superior.
 - PostgreSQL.
-- Driver JDBC incluido en `lib/postgresql-42.7.15.jar`.
+- Estas librerías en la carpeta `lib/` (Git no incluye los archivos `.jar`):
+  - `postgresql-42.7.15.jar` (driver JDBC).
+  - `flatlaf-3.8.jar` y `flatlaf-extras-3.8.jar` (apariencia de la interfaz).
+  - `jsvg-2.2.0.jar` (iconos).
 
 ## Preparación de PostgreSQL
 
@@ -21,7 +24,7 @@ Aplicación de escritorio en Java 21 (Swing/JFrame) con persistencia en PostgreS
    $env:DB_PASSWORD = "tu-clave-local"
    ```
 
-3. Inicia la aplicación desde la carpeta raíz del proyecto. Al primer inicio crea las tablas y solicita registrar la cuenta de administrador inicial y su correo de recuperación. El administrador puede crear cuentas de vendedor desde la pestaña **Usuarios**; los clientes pueden registrarse desde la pantalla de acceso.
+3. Inicia la aplicación desde la carpeta raíz del proyecto. Al primer inicio crea las tablas y solicita registrar la cuenta de administrador inicial y su correo de recuperación. El administrador puede crear cuentas de vendedor desde la sección **Usuarios**; los clientes pueden registrarse desde la pantalla de acceso.
 
 ## Ejecutar desde Eclipse
 
@@ -36,8 +39,8 @@ La aplicación encuentra `config.properties` y `db/schema.sql` buscando desde la
 
 ```powershell
 $sources = Get-ChildItem src -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }
-javac --release 21 --module-path lib\postgresql-42.7.15.jar -d bin $sources
-java --module-path "bin;lib\postgresql-42.7.15.jar" --module proyecto_gestion_productos/app.Main
+javac --release 21 -encoding UTF-8 --module-path lib -d bin $sources
+java --module-path "bin;lib" --module proyecto_gestion_productos/app.Main
 ```
 
 La aplicación busca `db/schema.sql` relativo a la carpeta desde donde se inicia.

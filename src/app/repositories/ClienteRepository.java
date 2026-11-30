@@ -84,12 +84,14 @@ public final class ClienteRepository implements CrudRepository<Cliente, String> 
     @Override
     public void crear(Cliente cliente) {
         try (Connection connection = DatabaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
-                        "INSERT INTO clientes (documento, nombre, telefono) VALUES (?, ?, ?)")) {
+                PreparedStatement statement = connection.prepareStatement("""
+                        INSERT INTO clientes (documento, tipo_documento, nombre, telefono, correo, direccion)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """)) {
             completar(statement, cliente);
             statement.executeUpdate();
         } catch (SQLException exception) {
-            throw new DataAccessException("No se pudo registrar el cliente. Verifica que el documento no esté repetido.", exception);
+            throw new DataAccessException("No se pudo registrar el cliente. Verifica que el documento y el correo no estén repetidos.", exception);
         }
     }
 
@@ -161,8 +163,11 @@ public final class ClienteRepository implements CrudRepository<Cliente, String> 
 
     private static void completar(PreparedStatement statement, Cliente cliente) throws SQLException {
         statement.setString(1, cliente.getDocumento());
-        statement.setString(2, cliente.getNombre());
-        statement.setString(3, cliente.getTelefono());
+        statement.setString(2, cliente.getTipoDocumento());
+        statement.setString(3, cliente.getNombre());
+        statement.setString(4, cliente.getTelefono());
+        statement.setString(5, cliente.getCorreo());
+        statement.setString(6, cliente.getDireccion());
     }
 
     private static Cliente mapear(ResultSet result) throws SQLException {
