@@ -26,6 +26,24 @@ Aplicación de escritorio en Java 21 (Swing/JFrame) con persistencia en PostgreS
 
 3. Inicia la aplicación desde la carpeta raíz del proyecto. Al primer inicio crea las tablas y solicita registrar la cuenta de administrador inicial y su correo de recuperación. El administrador puede crear cuentas de vendedor desde la sección **Usuarios**; los clientes pueden registrarse desde la pantalla de acceso.
 
+### Datos de demostración (solo desarrollo)
+
+Después de crear la base y antes de abrir la aplicación, ejecuta `db/seed-demo.sql` desde pgAdmin o `psql`:
+
+```powershell
+psql -h localhost -U postgres -d gestion_productos -f db/seed-demo.sql
+```
+
+El script se puede ejecutar más de una vez: no repite categorías, productos, cuentas ni ventas, y solo descuenta existencias cuando registra una venta de demostración nueva.
+
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Administrador | `demo.admin` | `DemoAdmin123!` |
+| Vendedor | `demo.vendedor` | `DemoVendedor123!` |
+| Cliente | `demo.cliente` (o `demo.cliente@local.test`) | `DemoCliente123!` |
+
+Las cuentas y contraseñas son públicas para pruebas locales. **No ejecutes este script en producción ni uses esas claves en otros sistemas.** El script incluye ventas de demostración y una cuenta de cliente vinculada al perfil `DEMO-CLI-001`.
+
 ## Ejecutar desde Eclipse
 
 1. En el explorador de archivos, copia `config.properties.example` y nombra la copia `config.properties`.
@@ -57,12 +75,3 @@ La aplicación busca `db/schema.sql` relativo a la carpeta desde donde se inicia
 La matriz de los 40 requisitos, historias de usuario y criterios de aceptación está en [docs/trazabilidad-requisitos.md](./docs/trazabilidad-requisitos.md). La aplicación cubre esos flujos en escritorio. El envío se calcula con tarifa plana configurable y los reportes se exportan como CSV; no incluye pasarela de pago ni facturación electrónica.
 
 Para habilitar correos de confirmación y recuperación de contraseña, completa opcionalmente las propiedades `smtp.host`, `smtp.port`, `smtp.user`, `smtp.password` y `smtp.from` en `config.properties`. SMTP utiliza SSL en el puerto 465 por defecto.
-
-```powershell
-smtp.host=smtp.tu-proveedor.com
-smtp.port=465
-smtp.user=tu-cuenta
-smtp.password=tu-clave-de-aplicacion
-smtp.from=tienda@tu-dominio.com
-shipping.cost=12.50
-```

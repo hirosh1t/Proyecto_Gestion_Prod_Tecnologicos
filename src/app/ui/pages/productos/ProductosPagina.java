@@ -5,7 +5,6 @@ import app.models.Producto;
 import app.repositories.ProductoRepository;
 import app.ui.components.Atajos;
 import app.ui.components.Botones;
-import app.ui.components.CampoBusqueda;
 import app.ui.components.CampoFormulario;
 import app.ui.components.Columna;
 import app.ui.components.Consulta;
